@@ -38,7 +38,7 @@ cdifd:CDIFAccessDatasetShape a sh:NodeShape ;
               MINUS {
                 ?this schema:about ?x .
                 ?this schema:additionalType ?at .
-                FILTER( ?at = <http://www.w3.org/ns/dcat#CatalogRecord> || STR(?at) = "dcat:CatalogRecord" )
+                FILTER( ?at = <http://www.w3.org/ns/dcat#CatalogRecord> )
               }
             }
           """ ] .
