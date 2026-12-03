@@ -17,9 +17,12 @@ cdifd:CDIFAccessConformsToShape a sh:NodeShape ;
     sh:target [ a sh:SPARQLTarget ;
             sh:select """
                 PREFIX schema: <http://schema.org/>
-                SELECT ?this WHERE {
-                    ?dataset schema:subjectOf ?this .
-                    ?dataset a schema:Dataset .
+                PREFIX dcat: <http://www.w3.org/ns/dcat#>
+                SELECT DISTINCT ?this WHERE {
+                    ?this a schema:Dataset ;
+                          schema:additionalType dcat:CatalogRecord .
+                    { ?this schema:about ?resource } UNION { ?resource schema:subjectOf ?this }
+                    ?resource a schema:Dataset .
                 }
             """ ] .
 
@@ -36,7 +39,6 @@ cdifd:CDIFAccessDatasetShape a sh:NodeShape ;
             WHERE {
               ?this a schema:Dataset .
               MINUS {
-                ?this schema:about ?x .
                 ?this schema:additionalType ?at .
                 FILTER( ?at = <http://www.w3.org/ns/dcat#CatalogRecord> )
               }
@@ -102,13 +104,11 @@ cdifd:CDIFDefinedTermShape a sh:NodeShape ;
                         sh:minCount 1 ;
                         sh:path schema:termCode ] ] ) ;
     sh:property [ sh:message "inDefinedTermSet identifies the controlled vocabulary from which this term comes; should be a URI or string identifier" ;
-            sh:minCount 0 ;
             sh:or ( [ sh:nodeKind sh:IRI ] [ sh:datatype xsd:string ] ) ;
             sh:path schema:inDefinedTermSet ;
             sh:severity sh:Info ],
         [ sh:datatype xsd:string ;
             sh:message "schema:termCode (a short code or notation for the term within its vocabulary, analogous to skos:notation), if given, must be a string." ;
-            sh:minCount 0 ;
             sh:path schema:termCode ;
             sh:severity sh:Warning ],
         [ sh:datatype xsd:string ;
@@ -145,14 +145,21 @@ cdifd:CDIFIdentifierShape a sh:NodeShape ;
                         sh:message "identifier rules. a value for the identifier should be provided; can provide either full URI or identifier token part of URI if a url is provided." ;
                         sh:minCount 1 ;
                         sh:path schema:value ] ] [ sh:property [ sh:datatype xsd:string ;
-                        sh:message "identifier rules. schema:url is expected to be a resolvable HTTP URI, but we aren't testing to see if the URL resolves..." ;
+                        sh:message "identifier rules. schema:url must be a URI with no spaces; we aren't testing to see if it resolves..." ;
                         sh:minCount 1 ;
                         sh:path schema:url ;
-                        sh:pattern "^https?:\\/\\/[^\\s]+$" ] ] ) ;
-    sh:property [ sh:message "identifier rules. for an identifier, the property ID is expected to specify an identifier scheme. Get values from https://registry.identifiers.org/registry/ for interoperability" ;
+                        sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$" ] ] ) ;
+    sh:property [ sh:message "identifier rules. schema:url should be a resolvable http(s) URL, e.g. https://doi.org/10.5066/F7VX0DMQ." ;
+            sh:path schema:url ;
+            sh:pattern "^https?://[^\\s]+$" ;
+            sh:severity sh:Warning ],
+        [ sh:message "identifier rules. for an identifier, the property ID is expected to specify an identifier scheme. Get values from https://registry.identifiers.org/registry/ for interoperability" ;
             sh:minCount 1 ;
+            sh:path schema:propertyID ;
+            sh:severity sh:Warning ],
+        [ sh:message "identifier rules. schema:propertyID, if given, must be an IRI, a non-empty string, or a schema:DefinedTerm naming the identifier scheme." ;
             sh:or ( [ sh:nodeKind sh:IRI ] [ sh:datatype xsd:string ;
-                        sh:minLength 5 ] [ sh:class schema:DefinedTerm ] ) ;
+                        sh:minLength 1 ] [ sh:class schema:DefinedTerm ] ) ;
             sh:path schema:propertyID ;
             sh:severity sh:Warning ],
         [ sh:datatype xsd:string ;
@@ -178,21 +185,19 @@ cdifd:CDIFIdentifierShape a sh:NodeShape ;
       }""" ] .
 
 cdifd:CDIFIdentifierTypeTermShape a sh:NodeShape ;
-    sh:message "identifier rules. A Term must have a name (label) or an identifier. It should have both!." ;
+    sh:message "A DefinedTerm used as a schema:propertyID should have a schema:identifier." ;
     sh:property [ sh:message "identifier rules. a defined term should have an identifier that is a resolvable URI" ;
             sh:minCount 1 ;
             sh:or ( [ sh:nodeKind sh:Literal ] [ sh:and ( [ sh:class schema:PropertyValue ] [ sh:or ( [ sh:property [ sh:datatype xsd:string ;
                                                         sh:message "identifier rules. a value for the identifier should be provided; can provide either full URI or identifier token part of URI if a url is provided." ;
                                                         sh:minCount 1 ;
                                                         sh:path schema:value ] ] [ sh:property [ sh:datatype xsd:string ;
-                                                        sh:message "identifier rules. value must be a resolvable URL, but we aren't testing to see if the URL resolves..... Can't get xsd:anyURI to work with JSON Schema validation..." ;
+                                                        sh:message "identifier rules. schema:url must be a URI with no spaces; we aren't testing to see if it resolves..." ;
                                                         sh:minCount 1 ;
                                                         sh:path schema:url ;
-                                                        sh:pattern "^https?:\\/\\/[^\\s]+$" ] ] ) ] ) ] ) ;
+                                                        sh:pattern "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$" ] ] ) ] ) ] ) ;
             sh:path schema:identifier ] ;
     sh:target [ a sh:SPARQLTarget ;
-            sh:prefixes ( [ sh:namespace "http://schema.org/" ;
-                        sh:prefix "schema" ] ) ;
             sh:select """
       PREFIX schema: <http://schema.org/>
       SELECT DISTINCT ?this
@@ -205,7 +210,7 @@ cdifd:CDIFIdentifierTypeTermShape a sh:NodeShape ;
 
 cdifd:CDIFOrganizationShape a sh:NodeShape ;
     sh:message "Organization must have an @id IRI, a non-empty schema:name, or an identifier that is a string. A name that is present but empty does not satisfy this." ;
-    sh:or ( [ sh:nodeKind sh:IRI ] [ sh:property cdifd:organizationNameProperty ] [ sh:property [ sh:message "an organization should have an identifier that is a URI; use of ORCID is strongly encouraged" ;
+    sh:or ( [ sh:nodeKind sh:IRI ] [ sh:property cdifd:organizationNameProperty ] [ sh:property [ sh:message "an organization should have an identifier that is a URI; a ROR IRI (https://ror.org/...) is preferred" ;
                         sh:minCount 1 ;
                         sh:nodeKind sh:IRIOrLiteral ;
                         sh:path schema:identifier ] ] ) ;
@@ -223,9 +228,23 @@ cdifd:CDIFPersonShape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:string ;
             sh:message "schema:name of a Person, if given, must be a string." ;
             sh:path schema:name ],
+        [ sh:message "A Person's schema:contactPoint must be an IRI (e.g. mailto:) or give a schema:email or a schema:url." ;
+            sh:or ( [ sh:nodeKind sh:IRI ] [ sh:property [ sh:minCount 1 ;
+                                sh:path schema:email ] ] [ sh:property [ sh:minCount 1 ;
+                                sh:path schema:url ] ] ) ;
+            sh:path schema:contactPoint ],
         cdifd:affiliationProperty,
         cdifd:contactPointProperty ;
     sh:targetClass schema:Person .
+
+cdifd:ConceptShape a sh:NodeShape ;
+    sh:message "A SKOS Concept must have at least a prefLabel." ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:property [ sh:message "A skos:prefLabel must be a string or a language-tagged string." ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:path skos:prefLabel ],
+        cdifd:conceptPrefLabelProperty ;
+    sh:targetClass skos:Concept .
 
 cdifd:ODRLActionShape a sh:NodeShape ;
     sh:message "The value of odrl:action must be an action IRI (e.g. odrl:use), or a refined action with one rdf:value action IRI and at least one odrl:refinement." ;
@@ -456,6 +475,17 @@ cdifd:ODRLTicketShape a sh:NodeShape ;
         cdifd:policyHasTarget ;
     sh:targetClass odrl:Ticket .
 
+cdifd:conceptBroaderNotSelfShape a sh:NodeShape ;
+    sh:sparql [ sh:message "A Concept must not declare itself as skos:broader (reflexive hierarchy)." ;
+            sh:select """
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT $this
+            WHERE {
+                $this skos:broader $this .
+            }
+        """ ] ;
+    sh:targetClass skos:Concept .
+
 cdifd:maintainerOrProviderContactPointShape a sh:NodeShape ;
     sh:property [ sh:message "A maintainer or provider Person should have a contactPoint for users to reach" ;
             sh:minCount 1 ;
@@ -473,27 +503,7 @@ cdifd:maintainerOrProviderContactPointShape a sh:NodeShape ;
             }
         """ ] .
 
-<https://cdif.org/validation/0.1/skos#ConceptShape> a sh:NodeShape ;
-    sh:message "A SKOS Concept must have at least a prefLabel." ;
-    sh:nodeKind sh:BlankNodeOrIRI ;
-    sh:property [ sh:message "A skos:prefLabel must be a string or a language-tagged string." ;
-            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
-            sh:path skos:prefLabel ],
-        <https://cdif.org/validation/0.1/skos#conceptPrefLabelProperty> ;
-    sh:targetClass skos:Concept .
-
-<https://cdif.org/validation/0.1/skos#conceptBroaderNotSelfShape> a sh:NodeShape ;
-    sh:sparql [ sh:message "A Concept must not declare itself as skos:broader (reflexive hierarchy)." ;
-            sh:select """
-            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-            SELECT $this
-            WHERE {
-                $this skos:broader $this .
-            }
-        """ ] ;
-    sh:targetClass skos:Concept .
-
-<https://cdif.org/validation/0.1/skos#prefLabelUniqueLangShape> a sh:NodeShape ;
+cdifd:prefLabelUniqueLangShape a sh:NodeShape ;
     sh:property [ sh:message "A Concept should have at most one skos:prefLabel per language tag (SKOS integrity condition S14)." ;
             sh:path skos:prefLabel ;
             sh:uniqueLang true ] ;
@@ -517,10 +527,14 @@ cdifd:CDIFAccessRuleTargetShape a sh:NodeShape ;
 
 cdifd:affiliationProperty a sh:PropertyShape ;
     sh:message "Optional: an affiliation must have object schema:Organization" ;
-    sh:minCount 0 ;
     sh:or ( [ sh:class schema:Organization ] [ sh:nodeKind sh:IRI ] ) ;
     sh:path schema:affiliation ;
     sh:severity sh:Warning .
+
+cdifd:conceptPrefLabelProperty a sh:PropertyShape ;
+    sh:message "Every skos:Concept must have at least one skos:prefLabel." ;
+    sh:minCount 1 ;
+    sh:path skos:prefLabel .
 
 cdifd:contactPointProperty a sh:PropertyShape ;
     sh:message "A Person should have a contactPoint (schema:ContactPoint or mailto: IRI)" ;
@@ -578,11 +592,6 @@ cdifd:termLabelProperty a sh:PropertyShape ;
     sh:minCount 1 ;
     sh:minLength 1 ;
     sh:path schema:name .
-
-<https://cdif.org/validation/0.1/skos#conceptPrefLabelProperty> a sh:PropertyShape ;
-    sh:message "Every skos:Concept must have at least one skos:prefLabel." ;
-    sh:minCount 1 ;
-    sh:path skos:prefLabel .
 
 cdifd:policyHasAssignee a sh:SPARQLConstraint ;
     sh:message "This kind of ODRL policy needs an assignee: give odrl:assignee at policy level, or on every permission and prohibition ({?rule} has none)." ;
