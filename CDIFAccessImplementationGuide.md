@@ -137,12 +137,12 @@ The two validators check the same constraints. Each was tested by mutating the e
 |---|---|---|---|
 | `CDIFAccessDatasetShape` | cdifAccess | Dataset has a policy (distribution `odrl:hasPolicy`, or an IRI in `schema:conditionsOfAccess`) | Violation |
 | `CDIFAccessHasPolicyShape` | cdifAccess | `odrl:hasPolicy` values are IRIs | Violation |
-| `CDIFAccessConformsToShape` | cdifAccess | Catalog record declares `access/2.0` | Warning |
+| `CDIFAccessConformsToShape` | cdifAccess | Catalog record declares `access/1.0` | Warning |
 | `CDIFAccessOfferShape` | odrlOffer | Offer has the CDIF profile, a policy-level assigner and at least one permission; every permission and prohibition has a target; every permission duty carries the access-condition marker | Violation |
 | `ODRLPolicyShape` and subclass shapes | odrlPolicy | Policy is an IRI with at least one rule; `odrl:conflict` value; at most one policy-level target, assigner and assignee; per-subclass requirements (Set, Offer, Agreement, Request, Ticket, Assertion, Privacy) | Violation |
 | `ODRLRuleShape` | odrlRule | Every rule has exactly one action, and at most one target, output, assigner and assignee | Violation |
 | `ODRLActionShape` | odrlAction | Action is an IRI, or a refined action (`rdf:value` + `odrl:refinement`) | Violation |
-| `ODRLConstraintShape`, `ODRLLogicalConstraintShape`, `ODRLConstraintSlotShape` | odrlConstraint | Operands and operator present and IRIs; exactly one logical operator | Violation |
+| `ODRLConstraintShape`, `ODRLLogicalConstraintShape`, `ODRLConstraintSlotShape` | odrlConstraint | Left operand, operator and a right operand (`odrl:rightOperand` or `odrl:rightOperandReference`) present; left operand, operator and any `odrl:rightOperandReference` are IRIs; exactly one logical operator | Violation |
 | `ODRLPartyRoleShape`, `ODRLPartyShape`, `ODRLPartyCollectionShape` | odrlParty | Parties are IRIs or PartyCollections; a refined collection names its source | Violation |
 | `ODRLAssetRoleShape`, `ODRLAssetShape`, `ODRLAssetCollectionShape` | odrlAsset | Targets are IRIs or AssetCollections; a refined collection names its source | Violation |
 
@@ -211,13 +211,13 @@ The profile adds no new class to the dataset. It constrains the catalog record a
 
 ### schema:conditionsOfAccess
 
-- **Cardinality:** Optional; required if no distribution has `odrl:hasPolicy`
+- **Cardinality:** Choice-at least one of schema:conditionsOfAccess, schema:distribution is required; must include an `{"@id"}` policy reference if no distribution has `odrl:hasPolicy`
 - **Content:** array of string | `{"@id"}` reference | CreativeWork link (item shape from CDIF Core)
 - **Description:** Prose access conditions and/or references to the ODRL policies that formalise them. In a CDIF Access record an `{"@id"}` item should be the `@id` of an ODRL Offer, inline on a distribution or published elsewhere. Neither JSON Schema nor SHACL can tell a policy reference from any other IRI here. Keeping a prose summary alongside the reference helps human readers and aggregators that do not process ODRL.
 
 ### schema:distribution
 
-- **Cardinality:** Optional; at least one item needs `odrl:hasPolicy` if `schema:conditionsOfAccess` has no policy reference
+- **Cardinality:** Choice-at least one of schema:distribution, schema:conditionsOfAccess is required; at least one item needs `odrl:hasPolicy` if `schema:conditionsOfAccess` has no policy reference
 - **Content:** array of `schema:DataDownload` | `schema:WebAPI` (from CDIF Core)
 - **Description:** The digital objects or services through which the dataset is obtained. This is the preferred place for policies, because each distribution can carry its own conditions.
 
@@ -473,13 +473,13 @@ An [ODRL Constraint](https://www.w3.org/TR/odrl-model/#constraint): compares a l
 
 ### odrl:rightOperand
 
-- **Cardinality:** Required unless `odrl:rightOperandReference` is given
+- **Cardinality:** Choice-at least one of odrl:rightOperand, odrl:rightOperandReference is required
 - **Content:** literal | value object (`{"@value", "@type"}`) | `{"@id"}` reference
 - **Description:** The value compared against. Use an IRI from a shared vocabulary where possible, e.g. the EU country authority list (`http://publications.europa.eu/resource/authority/country/GBR`), so the condition can be evaluated beyond the issuing repository.
 
 ### odrl:rightOperandReference
 
-- **Cardinality:** Optional (alternative to `odrl:rightOperand`)
+- **Cardinality:** Choice-at least one of odrl:rightOperandReference, odrl:rightOperand is required
 - **Content:** `{"@id"}` IRI
 - **Description:** An IRI whose dereferenced value is the right operand.
 
