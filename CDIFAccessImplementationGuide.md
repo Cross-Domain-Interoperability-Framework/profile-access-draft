@@ -7,7 +7,7 @@
 - [Purpose and scope](#purpose-and-scope)
 - [Background: access policies in CDIF](#background-access-policies-in-cdif)
 - [Conformance](#conformance)
-- [Provenance of the artifacts](#provenance-of-the-artifacts)
+- [Provenance of the artefacts](#provenance-of-the-artefacts)
 - [Encoding conventions](#encoding-conventions)
 - [Dataset properties added by the CDIF Access profile](#dataset-properties-added-by-the-cdif-access-profile)
 - [Class definitions](#class-definitions)
@@ -94,7 +94,7 @@ An ODRL rule's target is the asset it governs. CDIF recommends attaching policie
 
 A record conforms to the CDIF Access profile when it:
 
-1. declares the profile in its catalog record (`schema:subjectOf`):
+1. declares the profile in its catalogue record (`schema:subjectOf`):
 
    ```json
    "schema:subjectOf": {
@@ -148,7 +148,7 @@ The two validators check the same constraints. Each was tested by mutating the e
 
 As in the other CDIF profiles, the conformance declaration is only a Warning in SHACL but a hard failure in JSON Schema. SHACL cannot tell whether a record really meets the profile, so it does not fail one for not saying so.
 
-# Provenance of the artifacts
+# Provenance of the artefacts
 
 The schema, SHACL rules and example are generated from the canonical source register, [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) (mBB). Do not edit them here; edit the source and re-sync:
 
@@ -195,7 +195,7 @@ These follow the shared CDIF conventions, applied to ODRL:
 
 ## schema:Dataset {#sec-schema-dataset}
 
-The profile adds no new class to the dataset. It constrains the catalog record and the distributions, and adds `odrl:hasPolicy` to distributions.
+The profile adds no new class to the dataset. It constrains the catalogue record and the distributions, and adds `odrl:hasPolicy` to distributions.
 
 ### @context
 
@@ -206,7 +206,7 @@ The profile adds no new class to the dataset. It constrains the catalog record a
 ### schema:subjectOf
 
 - **Cardinality:** Required
-- **Content:** catalog record object
+- **Content:** catalogue record object
 - **Description:** The metadata record about the dataset. Its `dcterms:conformsTo` array must include `{"@id": "https://w3id.org/cdif/access/1.0"}`. Access starts at 1.0 rather than 2.0 like the other CDIF modules, because it is a new profile at its first release rather than a revision of a published one.
 
 ### schema:conditionsOfAccess
@@ -515,7 +515,7 @@ An [ODRL LogicalConstraint](https://www.w3.org/TR/odrl-model/#constraint-logical
 
 ## Party {#sec-party}
 
-An [ODRL Party](https://www.w3.org/TR/odrl-model/#party): a person, organization or agent taking a role in a rule. Used for `odrl:assigner` and `odrl:assignee`.
+An [ODRL Party](https://www.w3.org/TR/odrl-model/#party): a person, organisation or agent taking a role in a rule. Used for `odrl:assigner` and `odrl:assignee`.
 
 ### @id
 
@@ -527,7 +527,7 @@ An [ODRL Party](https://www.w3.org/TR/odrl-model/#party): a person, organization
 
 - **Cardinality:** Required (inline party)
 - **Content:** array including `"odrl:Party"`, `"schema:Person"` or `"schema:Organization"`
-- **Description:** ODRL makes `odrl:Party` a subclass of `schema:Person` and `schema:Organization`, so a schema.org-typed node in a party role is a Party without saying so. A `schema:Person` is validated by the CDIF person block and a `schema:Organization` by the organization block. A person may also carry `odrl:Party`. An organization may not, because the organization block only accepts schema.org types.
+- **Description:** ODRL makes `odrl:Party` a subclass of `schema:Person` and `schema:Organization`, so a schema.org-typed node in a party role is a Party without saying so. A `schema:Person` is validated by the CDIF person block and a `schema:Organization` by the organisation block. A person may also carry `odrl:Party`. An organisation may not, because the organisation block only accepts schema.org types.
 
 A party given only by reference is written `{"@id": "…"}`.
 
