@@ -137,7 +137,7 @@ The two validators check the same constraints. Each was tested by mutating the e
 |---|---|---|---|
 | `CDIFAccessDatasetShape` | cdifAccess | Dataset has a policy (distribution `odrl:hasPolicy`, or an IRI in `schema:conditionsOfAccess`) | Violation |
 | `CDIFAccessHasPolicyShape` | cdifAccess | `odrl:hasPolicy` values are IRIs | Violation |
-| `CDIFAccessConformsToShape` | cdifAccess | Catalog record declares `access/1.0` | Warning |
+| `CDIFAccessConformsToShape` | cdifAccess | Catalog record declares `access/1.0` | Violation |
 | `CDIFAccessOfferShape` | odrlOffer | Offer has the CDIF profile, a policy-level assigner and at least one permission; every permission and prohibition has a target; every permission duty carries the access-condition marker | Violation |
 | `ODRLPolicyShape` and subclass shapes | odrlPolicy | Policy is an IRI with at least one rule; `odrl:conflict` value; at most one policy-level target, assigner and assignee; per-subclass requirements (Set, Offer, Agreement, Request, Ticket, Assertion, Privacy) | Violation |
 | `ODRLRuleShape` | odrlRule | Every rule has exactly one action, and at most one target, output, assigner and assignee | Violation |
@@ -146,7 +146,7 @@ The two validators check the same constraints. Each was tested by mutating the e
 | `ODRLPartyRoleShape`, `ODRLPartyShape`, `ODRLPartyCollectionShape` | odrlParty | Parties are IRIs or PartyCollections; a refined collection names its source | Violation |
 | `ODRLAssetRoleShape`, `ODRLAssetShape`, `ODRLAssetCollectionShape` | odrlAsset | Targets are IRIs or AssetCollections; a refined collection names its source | Violation |
 
-As in the other CDIF profiles, the conformance declaration is only a Warning in SHACL but a hard failure in JSON Schema. SHACL cannot tell whether a record really meets the profile, so it does not fail one for not saying so.
+As in the other CDIF profiles, a missing conformance declaration is a Violation in SHACL as well as a failure in JSON Schema. SHACL checks that the declaration is present, not that it is true.
 
 # Provenance of the artefacts
 
