@@ -44,6 +44,9 @@
         "geosparql": {
           "const": "http://www.opengis.net/ont/geosparql#"
         },
+        "sf": {
+          "const": "http://www.opengis.net/ont/sf#"
+        },
         "cdi": {
           "const": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
         },
@@ -1708,7 +1711,8 @@
                             "minItems": 1
                           },
                           "schema:email": {
-                            "type": "string"
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
                           },
                           "schema:url": {
                             "type": "string",
