@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CDIF Access",
-  "description": "Profile module for machine-actionable access and usage conditions, expressed as ODRL Offer policies (odrlProperties/odrlOffer). Marks the catalog record as conformant to the CDIF access spec and requires at least one policy, attached in either of two places:\n- on a schema:distribution item, as odrl:hasPolicy: the preferred place,\n  because distributions of one dataset can carry different conditions\n  (cdifbook data_access, \"Connecting CDIF and ODRL\"). The Offer may be\n  inline or an {@id} reference.\n\n- on the Dataset, as an {@id} reference in schema:conditionsOfAccess to\n  a policy published elsewhere. Only a reference: cdifCore types the\n  items of that property as string, {@id} or a CreativeWork link, and an\n  inline Offer matches none of them, so it would fail any composite that\n  includes cdifCore.\n\nThis module adds constraints only; it does not change cdifCore's schema:distribution anyOf [DataDownload, WebAPI]. Draft; OPEN QUESTIONS are marked \"OPEN:\".",
+  "description": "Profile module for machine-actionable access and usage conditions, expressed as ODRL Offer policies (odrlProperties/odrlOffer). Marks the catalog record as conformant to the CDIF access spec and requires at least one policy, attached in either of two places:\n- on a schema:distribution item, as odrl:hasPolicy: the preferred place,\n  because distributions of one dataset can carry different conditions\n  (cdifbook data_access, \"Connecting CDIF and ODRL\"). The Offer may be\n  inline or an {@id} reference.\n\n- on the Dataset, in schema:conditionsOfAccess, as an inline ODRL Offer\n  (cdifCore accepts one among that property's items) or an {@id}\n  reference to an Offer described elsewhere in the record or published\n  elsewhere.\n\nThis module adds constraints only; it does not change cdifCore's schema:distribution anyOf [DataDownload, WebAPI]. Draft; OPEN QUESTIONS are marked \"OPEN:\".",
   "type": "object",
   "properties": {
     "@context": {
@@ -89,7 +89,7 @@
       }
     },
     "schema:conditionsOfAccess": {
-      "description": "Item shape comes from cdifCore. In a CDIF Access record, an {@id} item here should be the uid of an ODRL Offer; JSON Schema cannot tell that reference from any other (a SHACL rule would have to)."
+      "description": "Item shape comes from cdifCore, which accepts an inline ODRL Offer here. In a CDIF Access record, an {@id} item here should be the uid of an ODRL Offer; JSON Schema cannot tell that reference from any other (a SHACL rule would have to)."
     },
     "schema:distribution": {
       "type": "array",
