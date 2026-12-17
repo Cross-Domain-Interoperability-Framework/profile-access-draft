@@ -1,4 +1,5 @@
 @prefix cdifa1: <https://w3id.org/cdif/access/profile1/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ex: <https://example.org/> .
 @prefix odrl: <http://www.w3.org/ns/odrl/2/> .
@@ -7,9 +8,20 @@
 <https://example.org/dataset/3936> a schema:Dataset ;
     schema:conditionsOfAccess <https://example.org/odrloffer/13adb49c-f641-4ac7-aa90-18651cc211ce>,
         "Users located in the UK may download the data after assenting to the End User Licence." ;
+    schema:dateModified "2026-11-25" ;
     schema:distribution <https://example.org/dataset/3936/distribution/csv> ;
+    schema:identifier [ a schema:PropertyValue ;
+            schema:propertyID "example.org" ;
+            schema:url "https://example.org/dataset/3936" ;
+            schema:value "https://example.org/dataset/3936" ] ;
     schema:name "Example restricted-access survey dataset" ;
-    schema:subjectOf [ dcterms:conformsTo <https://w3id.org/cdif/access/1.0> ] .
+    schema:subjectOf <https://example.org/dataset/3936/record> .
+
+<https://example.org/dataset/3936/record> a schema:Dataset ;
+    dcterms:conformsTo <https://w3id.org/cdif/access/1.0>,
+        <https://w3id.org/cdif/core/2.0> ;
+    schema:about <https://example.org/dataset/3936> ;
+    schema:additionalType dcat:CatalogRecord .
 
 <https://example.org/odrloffer/13adb49c-f641-4ac7-aa90-18651cc211ce> a odrl:Offer ;
     odrl:assigner ex:repository ;
